@@ -37,6 +37,8 @@ t('이름 검색 초성 ㅌㅅㅌㅋ', M.searchName(DB, 'ㅌㅅㅌㅋ')[0].s ===
 t('이름 검색 초성+글자 섞기 "테ㅅㅌㅋ"', M.searchName(DB, '테ㅅㅌㅋ')[0].s === '5');
 t('이름 검색 한 글자 "캡"', M.searchName(DB, '캡')[0].s === '5');
 t('이름 검색 입력 중 글자 "테스트캡숟"은 없음, "테스트켑"도 없음', M.searchName(DB, '테스트캡').length === 1);
+t('이름 검색 한 글자 오타 "테스트캅슐" → 캡슐', M.searchName(DB, '테스트캅슐')[0].s === '5');
+t('정확히 맞는 결과가 있으면 오타 후보는 끼지 않음', M.searchName(DB, '테스트원형').every((x) => x.n.includes('테스트원형')));
 t('이름 검색 "캡슐"', M.searchName(DB, '캡슐')[0].s === '5');
 t('각인 정규화', M.normImprint('ESOM 20 (분할선)') === 'ESOM20' && M.normImprint('마크') === '');
 const ids = (f) => DB.filter(M.manualFilter(f)).map((x) => x.s).join();

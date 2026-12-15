@@ -432,8 +432,24 @@
       }
       if (sc) out.push({ r, sc });
     }
+    // 결과가 하나도 없을 때만 한 글자 오타를 봐준다(딜란트렌 → 딜라트렌)
+    if (!out.length && !cho && !hasCho(q) && q.length >= 3) {
+      const seen = new Set(out.map((x) => x.r));
+      for (const r of items) if (!seen.has(r) && withinOneEdit(normName(r.n), q)) out.push({ r, sc: 20 });
+    }
     out.sort((a, b) => b.sc - a.sc || a.r.n.length - b.r.n.length);
     return out.slice(0, limit).map((x) => x.r);
+  }
+  // text 안에 q와 글자 하나(바꿈·빠짐·끼움)만 다른 부분이 있는가
+  function withinOneEdit(text, q) {
+    const m = q.length;
+    let prev = Array.from({ length: text.length + 1 }, () => 0), cur = new Array(text.length + 1);
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= text.length; j++) cur[j] = Math.min(prev[j - 1] + (q[i - 1] === text[j - 1] ? 0 : 1), prev[j] + 1, cur[j - 1] + 1);
+      [prev, cur] = [cur, prev];
+    }
+    return Math.min(...prev) <= 1;
   }
 
   const api = { rank, scoreOne, manualFilter, formGroup, coatOf, pharmOpen,FORM_DETAIL, similarLook, sizeAlike, lineOf, lineFit, lineWant, sameIngredient, isOtc, hasImprint, imprintMatchScore, searchName, normImprint, imprintSim, dbColors, choseong, COLOR_FAMILY, shapeSim, colorSim };
