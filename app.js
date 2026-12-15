@@ -3,7 +3,7 @@ import { readImprint, warmUpOcr } from './ocr.js';
 import * as SH from './share.js';
 import { shapeTile, formTile } from './shapes.js';
 
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.22.1';
 const V = window.Vision, M = window.Match;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -785,7 +785,11 @@ $('#fColors').addEventListener('click', (e) => { const b = e.target.closest('[da
 let fRes = [], fShown = 0, fT;
 for (const id of ['#q', '#fImprint', '#fL', '#fW', '#fT']) $(id).addEventListener('input', () => { clearTimeout(fT); fT = setTimeout(runFilter, 200); });
 $('#fSimilar').addEventListener('change', runFilter);
-$('#qSuggest').addEventListener('click', (e) => { const b = e.target.closest('[data-sg]'); if (!b) return; $('#q').value = b.dataset.sg; runFilter(); });
+// 검색창 바로 아래 자동완성: 글자를 치는 동안만 보이고, 하나 고르면 닫힌다
+$('#qSuggest').addEventListener('pointerdown', (e) => e.preventDefault());   // 누르는 순간 검색창이 포커스를 잃어 목록이 사라지는 것을 막는다
+$('#qSuggest').addEventListener('click', (e) => { const b = e.target.closest('[data-sg]'); if (!b) return; $('#q').value = b.dataset.sg; $('#qSuggest').classList.add('hidden'); $('#q').blur(); runFilter(); });
+$('#q').addEventListener('focus', () => { if ($('#qSuggest').children.length) $('#qSuggest').classList.remove('hidden'); });
+$('#q').addEventListener('blur', () => $('#qSuggest').classList.add('hidden'));
 $('#fReset').addEventListener('click', () => {
   filt.shapes = []; filt.colors = []; filt.forms = []; filt.formD = []; filt.has = ''; filt.otc = ''; filt.line = ''; $('#fSort').value = ''; $('#fTol').value = '0.06';
   for (const id of ['#q', '#fImprint', '#fL', '#fW', '#fT']) $(id).value = '';
@@ -807,8 +811,8 @@ function runFilter() {
   const named = qn ? M.searchName(data.db, qn, 3000) : null;
   fRes = (named || data.db).filter(f);
   const sg = named ? M.suggestNames(named, 8).filter((x) => x !== qn) : [];
-  $('#qSuggest').innerHTML = sg.map((x) => `<button class="chip" data-sg="${esc(x)}">${esc(x)}</button>`).join('');
-  $('#qSuggest').classList.toggle('hidden', !sg.length);
+  $('#qSuggest').innerHTML = sg.map((x) => `<button type="button" data-sg="${esc(x)}">${esc(x)}</button>`).join('');
+  $('#qSuggest').classList.toggle('hidden', !sg.length || document.activeElement !== $('#q'));
   if (!qn) {
     const q = M.normImprint(imprint);
     const gap = (r) => ['L', 'W', 'T'].reduce((s, k) => s + (size[k] ? Math.abs((r[k] || 0) - size[k]) / size[k] : 0), 0);

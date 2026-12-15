@@ -202,8 +202,12 @@
   .price{color:#86efac;font-weight:800}
   .panelrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:8px 12px}
   .sinfo{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 2px;font-size:14px;color:var(--muted);font-weight:700}
-  #qSuggest{margin:-2px 0 4px}
-  #qSuggest .chip{min-height:32px;padding:4px 11px;font-size:14px}
+  .qwrap{position:relative}
+  .qwrap input.text{width:100%;box-sizing:border-box}
+  .qsug{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden}
+  .qsug button{display:block;width:100%;text-align:left;padding:12px 14px;font-size:16px;font-weight:700;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font-family:inherit;cursor:pointer}
+  .qsug button:last-child{border-bottom:0}
+  .qsug button:hover,.qsug button:active{background:var(--panel2)}
   .empty-msg{text-align:center;color:var(--dim);padding:30px 10px;line-height:1.7}
   .fav{background:none;border:1.5px solid var(--line);color:var(--muted);min-height:40px;padding:8px 12px;font-size:14px}
   .fav.on{border-color:var(--primary);color:var(--primary)}
@@ -384,8 +388,8 @@
   <!-- 약 검색 (이름 · 각인 · 크기 · 모양 · 색 통합) -->
   <section class="page" id="pgSearch">
     <div class="sform">
-      <input class="text" id="q" placeholder="약 이름 · 초성(ㅌㅇㄹㄴ) · 업체 · 성분" autocomplete="off" enterkeyhint="search">
-      <div class="chips hidden" id="qSuggest"></div>
+      <div class="qwrap"><input class="text" id="q" placeholder="약 이름 · 초성(ㅌㅇㄹㄴ) · 업체 · 성분" autocomplete="off" enterkeyhint="search">
+        <div class="qsug hidden" id="qSuggest"></div></div>
       <input class="text" id="fImprint" placeholder="각인 — 보이는 글자만 (모르는 글자는 ?  예: T?5)" autocapitalize="characters" autocomplete="off">
       <div class="panelrow"><span class="hint" style="font-weight:800">각인</span><div class="chips" id="fHas"></div></div>
       <div class="panelrow"><span class="hint" style="font-weight:800">분할선</span><div class="chips" id="fLine"></div><span class="hint">반으로 쪼개는 홈(−  또는 +)</span></div>
