@@ -405,12 +405,34 @@
   const choCache = new Map(), jamoCache = new Map();
   const cacheGet = (m, k, f) => { let v = m.get(k); if (v === undefined) { v = f(k); m.set(k, v); } return v; };
 
+  // 영문 회사명 → 데이터의 한글 업체명에 들어 있는 말(식약처 업체명은 한글뿐)
+  const COMPANY_EN = {
+    pfizer: '화이자', novartis: '노바티스', sanofi: '사노피', bayer: '바이엘', roche: '로슈', astrazeneca: '아스트라제네카',
+    gsk: '글락소스미스클라인', glaxosmithkline: '글락소스미스클라인', glaxo: '글락소스미스클라인', msd: '엠에스디', merck: '머크',
+    janssen: '얀센', abbvie: '애브비', abbott: '애보트', takeda: '다케다', lilly: '릴리', elililly: '릴리', novonordisk: '노보노디스크',
+    boehringer: '베링거인겔하임', boehringeringelheim: '베링거인겔하임', gilead: '길리어드', amgen: '암젠', sandoz: '산도스', teva: '테바',
+    otsuka: '오츠카', eisai: '에자이', astellas: '아스텔라스', daiichisankyo: '다이이찌산쿄', daiichi: '다이이찌산쿄', bms: '비엠에스',
+    bristolmyerssquibb: '비엠에스', mylan: '마이란', viatris: '비아트리스', organon: '오가논', servier: '세르비에', ucb: '유씨비',
+    lundbeck: '룬드벡', menarini: '메나리니', ferring: '페링', mundipharma: '먼디파마', fresenius: '프레지니우스', alcon: '알콘',
+    handok: '한독', boryung: '보령', donga: '동아', chongkundang: '종근당', ckd: '종근당', daewoong: '대웅',
+    hanmi: '한미', yuhan: '유한', ildong: '일동', jw: '제이더블유', gc: '녹십자', greencross: '녹십자', lg: '엘지', cj: '씨제이',
+    celltrion: '셀트리온', samjin: '삼진', kyongdong: '경동', kyungdong: '경동', jeil: '제일', daewon: '대원', hkinno: '이노엔',
+     samyang: '삼양', hanlim: '한림', daihan: '대한', ahngook: '안국', whanin: '환인', dongwha: '동화',
+    shinpoong: '신풍', jeilpharm: '제일', kukje: '국제', bukwang: '부광', chong: '종근당', huons: '휴온스', hugel: '휴젤'
+  };
+  const companyKo = (q) => {
+    if (!/^[a-z]{2,}$/.test(q)) return '';
+    for (const [k, v] of Object.entries(COMPANY_EN)) if (k.toLowerCase().startsWith(q) || (q.length >= 4 && q.startsWith(k.toLowerCase()))) return v;
+    return '';
+  };
+
   // items: [{n, e, en, s, ...}] → 이름·업체·영문명·각인으로
   function searchName(items, query, limit = 60) {
     const q = normName(query);
     if (!q) return [];
     const cho = isCho(q);
     const qi = normImprint(query);
+    const coKo = companyKo(q);
     const out = [];
     for (const r of items) {
       const n = normName(r.n);
@@ -426,6 +448,7 @@
         else if (n.includes(q)) sc = 70 - Math.min(30, n.length - q.length);
         else if (r.en && normName(r.en).includes(q)) sc = 55;
         else if (r.e && normName(r.e).includes(q)) sc = 30;
+        else if (coKo && r.e && r.e.includes(coKo)) sc = 32;   // 영문 회사명(pfizer → 한국화이자제약)
         else if (qi.length >= 2 && (normImprint(r.pf) === qi || normImprint(r.pb) === qi)) sc = 45;
         else if (r.ingr && normName(r.ingr).includes(q)) sc = 40;
         else if (/[가-힣]$/.test(q) && cacheGet(jamoCache, n, jamo).includes(jamo(q))) sc = 35;   // 입력 중인 끝 글자(타이렌 → 타이레놀)
