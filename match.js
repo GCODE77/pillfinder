@@ -452,7 +452,19 @@
     return Math.min(...prev) <= 1;
   }
 
-  const api = { rank, scoreOne, manualFilter, formGroup, coatOf, pharmOpen,FORM_DETAIL, similarLook, sizeAlike, lineOf, lineFit, lineWant, sameIngredient, isOtc, hasImprint, imprintMatchScore, searchName, normImprint, imprintSim, dbColors, choseong, COLOR_FAMILY, shapeSim, colorSim };
+  // 검색창 아래 추천어: 검색 결과 순서대로 용량·괄호를 뗀 이름을 겹치지 않게 n개
+  function suggestNames(found, n = 8) {
+    const seen = new Set(), out = [];
+    for (const r of found) {
+      const b = String(r.n || '').replace(/\(.*$/, '').replace(/\d[\d.,]*\s*(밀리그[람램]|마이크로그[람램]|mg|㎎|g|ml|mL|%|단위|iu|IU).*$/, '').trim();
+      if (b.length < 2 || seen.has(b)) continue;
+      seen.add(b); out.push(b);
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+
+  const api = { suggestNames, rank, scoreOne, manualFilter, formGroup, coatOf, pharmOpen,FORM_DETAIL, similarLook, sizeAlike, lineOf, lineFit, lineWant, sameIngredient, isOtc, hasImprint, imprintMatchScore, searchName, normImprint, imprintSim, dbColors, choseong, COLOR_FAMILY, shapeSim, colorSim };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Match = api;
 })(typeof self !== 'undefined' ? self : this);

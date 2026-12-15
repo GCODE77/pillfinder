@@ -3,7 +3,7 @@ import { readImprint, warmUpOcr } from './ocr.js';
 import * as SH from './share.js';
 import { shapeTile, formTile } from './shapes.js';
 
-const APP_VERSION = '1.21.1';
+const APP_VERSION = '1.22.0';
 const V = window.Vision, M = window.Match;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -785,6 +785,7 @@ $('#fColors').addEventListener('click', (e) => { const b = e.target.closest('[da
 let fRes = [], fShown = 0, fT;
 for (const id of ['#q', '#fImprint', '#fL', '#fW', '#fT']) $(id).addEventListener('input', () => { clearTimeout(fT); fT = setTimeout(runFilter, 200); });
 $('#fSimilar').addEventListener('change', runFilter);
+$('#qSuggest').addEventListener('click', (e) => { const b = e.target.closest('[data-sg]'); if (!b) return; $('#q').value = b.dataset.sg; runFilter(); });
 $('#fReset').addEventListener('click', () => {
   filt.shapes = []; filt.colors = []; filt.forms = []; filt.formD = []; filt.has = ''; filt.otc = ''; filt.line = ''; $('#fSort').value = ''; $('#fTol').value = '0.06';
   for (const id of ['#q', '#fImprint', '#fL', '#fW', '#fT']) $(id).value = '';
@@ -799,11 +800,15 @@ function runFilter() {
   $('#sumShape').textContent = filt.shapes.length ? '모양 · ' + filt.shapes.join(', ') : '모양 (눌러서 고르기)';
   $('#sumColor').textContent = filt.colors.length ? '색 · ' + filt.colors.join(', ') : '색 (눌러서 고르기)';
   const any = qn || imprint || filt.otc || filt.has || filt.line || filt.formD.length || filt.forms.length || filt.shapes.length || filt.colors.length || size.L || size.W || size.T;
-  if (!any) { fRes = []; $('#fList').innerHTML = ''; $('#fInfo').textContent = '아는 것만 넣어도 됩니다. 이름, 각인, 크기, 모양, 색 어느 것이든 좋아요.'; $('#fMore').classList.add('hidden'); return; }
+  if (!any) { fRes = []; $('#fList').innerHTML = ''; $('#qSuggest').classList.add('hidden'); $('#fInfo').textContent = '아는 것만 넣어도 됩니다. 이름, 각인, 크기, 모양, 색 어느 것이든 좋아요.'; $('#fMore').classList.add('hidden'); return; }
   if (!data.ready) { $('#fInfo').textContent = '약 데이터가 없습니다.'; return; }
   const f = M.manualFilter({ shapes: filt.shapes, colors: filt.colors, forms: filt.forms, formD: filt.formD, has: filt.has, otc: filt.otc, line: filt.line, imprint, similarColors: $('#fSimilar').checked, size });
   // 이름을 넣었으면 이름 검색 순서를 유지하고, 아니면 각인 일치 → 크기가 가까운 순
-  fRes = (qn ? M.searchName(data.db, qn, 3000) : data.db).filter(f);
+  const named = qn ? M.searchName(data.db, qn, 3000) : null;
+  fRes = (named || data.db).filter(f);
+  const sg = named ? M.suggestNames(named, 8).filter((x) => x !== qn) : [];
+  $('#qSuggest').innerHTML = sg.map((x) => `<button class="chip" data-sg="${esc(x)}">${esc(x)}</button>`).join('');
+  $('#qSuggest').classList.toggle('hidden', !sg.length);
   if (!qn) {
     const q = M.normImprint(imprint);
     const gap = (r) => ['L', 'W', 'T'].reduce((s, k) => s + (size[k] ? Math.abs((r[k] || 0) - size[k]) / size[k] : 0), 0);

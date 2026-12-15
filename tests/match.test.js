@@ -39,6 +39,7 @@ t('이름 검색 한 글자 "캡"', M.searchName(DB, '캡')[0].s === '5');
 t('이름 검색 입력 중 글자 "테스트캡숟"은 없음, "테스트켑"도 없음', M.searchName(DB, '테스트캡').length === 1);
 t('이름 검색 한 글자 오타 "테스트캅슐" → 캡슐', M.searchName(DB, '테스트캅슐')[0].s === '5');
 t('정확히 맞는 결과가 있으면 오타 후보는 끼지 않음', M.searchName(DB, '테스트원형').every((x) => x.n.includes('테스트원형')));
+t('추천어: 용량 떼고 겹침 없이', M.suggestNames([{n:'아스피린정100mg(a)'},{n:'아스피린정500mg'},{n:'아스피린장용정'}]).join() === '아스피린정,아스피린장용정');
 t('이름 검색 "캡슐"', M.searchName(DB, '캡슐')[0].s === '5');
 t('각인 정규화', M.normImprint('ESOM 20 (분할선)') === 'ESOM20' && M.normImprint('마크') === '');
 const ids = (f) => DB.filter(M.manualFilter(f)).map((x) => x.s).join();
